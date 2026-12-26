@@ -1,0 +1,8 @@
+# 测试依赖
+node_modules/
+# 从网站另存的页面样本(含会话 token 和第三方内容),只在本地做测试用
+tests/fixtures/ear0/*.html
+.DS_Store
+tests/shots/
+# 临时放在根目录的页面样本(1.html、2.html…)
+/[0-9]*.html

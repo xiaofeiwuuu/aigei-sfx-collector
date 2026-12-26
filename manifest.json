@@ -1,16 +1,24 @@
 {
   "manifest_version": 3,
   "name": "Aigei SFX Collector",
-  "version": "0.1.0",
-  "description": "在爱给网音效页面注入「直接下载」按钮,支持单条与本页批量下载试听音频。",
+  "version": "0.3.0",
+  "description": "在爱给网、耳聆网的音效页面注入「直接下载」按钮,支持单条与本页批量下载试听音频。",
   "permissions": [
     "downloads"
   ],
   "host_permissions": [
-    "https://*.aigei.com/*"
+    "https://*.aigei.com/*",
+    "https://*.ear0.com/*"
   ],
   "action": {
-    "default_title": "Aigei SFX Collector"
+    "default_title": "SFX Collector:查看支持的网站",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "background": {
     "service_worker": "background.js"
@@ -21,7 +29,7 @@
         "https://www.aigei.com/*"
       ],
       "js": [
-        "inject.js"
+        "sites/aigei-inject.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
@@ -31,10 +39,37 @@
         "https://www.aigei.com/*"
       ],
       "js": [
-        "content.js"
+        "common.js",
+        "sites/aigei.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.ear0.com/*"
+      ],
+      "js": [
+        "sites/ear0-inject.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.ear0.com/*"
+      ],
+      "js": [
+        "common.js",
+        "sites/ear0.js"
       ],
       "run_at": "document_idle"
     }
   ],
-  "minimum_chrome_version": "111"
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
 }

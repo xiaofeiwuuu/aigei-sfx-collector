@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <g id="note">
+      <ellipse cx="44" cy="92" rx="15" ry="11.5" transform="rotate(-20 44 92)"/>
+      <ellipse cx="88" cy="82" rx="15" ry="11.5" transform="rotate(-20 88 82)"/>
+      <rect x="51.5" y="42" width="7.5" height="50" rx="2"/>
+      <rect x="95.5" y="32" width="7.5" height="50" rx="2"/>
+      <polygon points="51.5,38 103,27.5 103,45 51.5,55.5" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#111217"/>
+  <g transform="translate(-2 -2)">
+    <use href="#note" fill="#2ee6e0" transform="translate(-4.5 -3.5)"/>
+    <use href="#note" fill="#ff3b5c" transform="translate(4.5 3.5)"/>
+    <use href="#note" fill="#fff"/>
+  </g>
+</svg>

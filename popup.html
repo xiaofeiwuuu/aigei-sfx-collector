@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>支持的网站</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F5F5F7; --card: #fff; --text: #1D1D1F; --sub: #86868B; --line: rgba(60, 60, 67, .12);
+    --hover: rgba(0, 0, 0, .04); --press: rgba(0, 0, 0, .08); --chev: #C7C7CC;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1C1C1E; --card: #2C2C2E; --text: #F5F5F7; --sub: #98989D; --line: rgba(84, 84, 88, .6); --hover: rgba(255, 255, 255, .06); --press: rgba(255, 255, 255, .1); --chev: #5A5A5E; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 300px; padding: 18px 14px 14px; background: var(--bg); color: var(--text);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  header, .label, .list, footer { animation: rise .5s var(--ease) backwards; }
+  .label { animation-delay: .05s; } .list { animation-delay: .1s; } footer { animation-delay: .16s; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
+  header img { display: block; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .16); }
+  h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.1px; }
+  header p { margin: 1px 0 0; font-size: 12px; color: var(--sub); }
+
+  .label { margin: 18px 4px 6px; font-size: 12px; color: var(--sub); }
+  .list { margin: 0; padding: 0; list-style: none; background: var(--card); border-radius: 12px; overflow: hidden; }
+  .site { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: inherit; text-decoration: none; outline: none;
+    transition: background-color .2s ease; }
+  .site:hover, .site:focus-visible { background: var(--hover); }
+  .site:active { background: var(--press); transition-duration: .05s; }
+  li + li .site::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--line); transform: scaleY(.5); transform-origin: top; }
+  .logo { flex: none; width: 32px; height: 32px; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    transition: transform .3s var(--ease); }
+  .site:hover .logo { transform: scale(1.06); }
+  .info { flex: 1; min-width: 0; }
+  .name { display: block; font-size: 14px; font-weight: 500; }
+  .desc { display: block; margin-top: 1px; font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chev { flex: none; width: 7px; height: 12px; color: var(--chev); transition: transform .3s var(--ease), color .2s ease; }
+  .site:hover .chev { transform: translateX(3px); color: #FF3B30; }
+
+  footer { margin: 10px 4px 0; font-size: 11px; line-height: 1.5; color: var(--sub); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon128.png" width="40" height="40" alt="">
+    <div>
+      <h1>SFX Collector</h1>
+      <p>在音效页面添加「直接下载」按钮</p>
+    </div>
+  </header>
+  <div class="label">支持的网站</div>
+  <ul class="list">
+    <li>
+      <a class="site" href="https://www.aigei.com/sound/" target="_blank" rel="noopener">
+        <span class="logo" style="background:#FF9500">爱</span>
+        <span class="info"><span class="name">爱给网</span><span class="desc">aigei.com · 音效库</span></span>
+        <svg class="chev" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"/></svg>
+      </a>
+    </li>
+    <li>
+      <a class="site" href="https://www.ear0.com/sound" target="_blank" rel="noopener">
+        <span class="logo" style="background:#0A84FF">聆</span>
+        <span class="info"><span class="name">耳聆网</span><span class="desc">ear0.com · 声音列表</span></span>
+        <svg class="chev" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"/></svg>
+      </a>
+    </li>
+  </ul>
+  <footer>点击网站即可前往。下载的是试听版音频,保存在「下载」目录的 aigei/、ear0/ 文件夹。</footer>
+</body>
+</html>
