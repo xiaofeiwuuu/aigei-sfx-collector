@@ -5,7 +5,7 @@ import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname);
 const only = process.argv.slice(2);
 let failed = 0;
-for (const name of ['aigei', 'ear0', 'popup']) {
+for (const name of ['aigei', 'ear0', 'tosound', 'taira', 'chinaz', '100audio', 'zapsplat', 'pixabay', 'converter', 'popup']) {
   if (only.length && !only.includes(name)) continue;
   const r = spawnSync(process.execPath, [path.join(here, `${name}.test.mjs`)], { stdio: 'inherit', timeout: 300000 });
   if (r.status !== 0) { failed++; console.log(`>> ${name} 未通过(退出码 ${r.status ?? r.signal})`); }

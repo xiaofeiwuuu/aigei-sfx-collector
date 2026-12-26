@@ -2,7 +2,7 @@
 // 站点的静态资源(jQuery、Howler、CSS 等)测试时从真实站点取一次。
 import fs from 'node:fs';
 import path from 'node:path';
-import { FIX, SHOTS, TONE, sleep, serve, launch, checker } from './lib.mjs';
+import { FIX, SHOTS, TONE, sleep, serve, launch, checker, proxyStatic } from './lib.mjs';
 
 const dir = path.join(FIX, 'ear0');
 const need = ['home.html', 'list.html', 'detail.html'].filter((f) => !fs.existsSync(path.join(dir, f)));
@@ -22,7 +22,6 @@ const randomHtml = (() => {
 
 const BAD_ID = '44493'; // 这条模拟「返回网页而不是音频」
 const log = [];
-const staticCache = new Map();
 const { port } = await serve('www.ear0.com', async (req, res) => {
   const u = new URL('https://www.ear0.com' + req.url.replace(/^\/+/, '/'));
   const page = { '/': 'home.html', '/sound': 'list.html', '/sound/43572': 'detail.html' }[u.pathname];
@@ -38,15 +37,7 @@ const { port } = await serve('www.ear0.com', async (req, res) => {
     const s = +range[1], e = range[2] ? +range[2] : TONE.length - 1;
     return res.writeHead(206, { 'content-type': 'audio/mpeg', 'accept-ranges': 'bytes', 'content-range': `bytes ${s}-${e}/${TONE.length}`, 'content-length': e - s + 1 }).end(TONE.subarray(s, e + 1));
   }
-  if (!/\.(css|js|png|jpe?g|gif|svg|woff2?|ttf|eot|ico)$/i.test(u.pathname)) return res.writeHead(404).end();
-  try {
-    if (!staticCache.has(u.pathname)) {
-      const r = await fetch('https://www.ear0.com' + u.pathname + u.search, { headers: { 'user-agent': 'Mozilla/5.0 Chrome/131.0 Safari/537.36' } });
-      staticCache.set(u.pathname, { status: r.status, type: r.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await r.arrayBuffer()) });
-    }
-    const c = staticCache.get(u.pathname);
-    res.writeHead(c.status, { 'content-type': c.type }).end(c.body);
-  } catch (e) { res.writeHead(502).end(String(e)); }
+  if (!(await proxyStatic('https://www.ear0.com', u.pathname + u.search, res))) res.writeHead(404).end();
 });
 
 const { browser, files, read } = await launch({ 'www.ear0.com': port });
@@ -102,11 +93,11 @@ check('异常内容:提示失败且不保存', /失败.*不是音频/.test(await
 await sleep(700);
 await page.screenshot({ path: path.join(SHOTS, 'ear0-list.png') });
 
-await page.click('#sfx-bulk .all');
+await page.click('#sfx-bulk .sfx-all');
 await sleep(2500);
 await page.screenshot({ path: path.join(SHOTS, 'ear0-bulk-running.png') });
-await page.waitForFunction(() => /^(完成|已停止|连续)/.test(document.querySelector('#sfx-bulk .msg').textContent), { timeout: 90000 });
-const bulkMsg = await page.$eval('#sfx-bulk .msg', (e) => e.textContent);
+await page.waitForFunction(() => /^(完成|已停止|连续)/.test(document.querySelector('#sfx-bulk .sfx-msg').textContent), { timeout: 90000 });
+const bulkMsg = await page.$eval('#sfx-bulk .sfx-msg', (e) => e.textContent);
 check('批量:9 成功 1 失败', /成功 9,失败 1/.test(bulkMsg), bulkMsg);
 check('批量:共 9 个文件', files('ear0').length === 9, files('ear0').length + ' 个');
 check('批量:每条按钮都更新了状态', (await page.$$eval('.sfx-dl[data-state=ok]', (a) => a.length)) === 9 && (await page.$$eval('.sfx-dl[data-state=fail]', (a) => a.length)) === 1);

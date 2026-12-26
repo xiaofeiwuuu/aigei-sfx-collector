@@ -35,9 +35,9 @@ await page.waitForFunction(() => /已下载|失败/.test(document.querySelector(
 await sleep(800);
 const f = files('aigei');
 check('单条下载成功且文件一致', f.length === 1 && f[0] === '102_水滴声.mp3' && read('aigei', f[0]).equals(TONE), f.join(','));
-await page.click('#sfx-bulk .all');
-await page.waitForFunction(() => /^(完成|已停止|连续)/.test(document.querySelector('#sfx-bulk .msg').textContent), { timeout: 60000 });
-const msg = await page.$eval('#sfx-bulk .msg', (e) => e.textContent);
+await page.click('#sfx-bulk .sfx-all');
+await page.waitForFunction(() => /^(完成|已停止|连续)/.test(document.querySelector('#sfx-bulk .sfx-msg').textContent), { timeout: 60000 });
+const msg = await page.$eval('#sfx-bulk .sfx-msg', (e) => e.textContent);
 check('批量:4 成功 1 失败', /成功 4,失败 1/.test(msg), msg);
 check('批量:取不到的那条显示 HTTP 403', /失败:HTTP 403/.test(await page.$eval('li[itemid="103"] .sfx-dl', (b) => b.textContent)));
 check('文件:3 个不同音效', files('aigei').sort().join(',') === '101_按键_点击.mp3,102_水滴声.mp3,202_热门卡片二.mp3', files('aigei').join(','));

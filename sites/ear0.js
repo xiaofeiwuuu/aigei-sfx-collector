@@ -26,7 +26,7 @@ async function capture(item, onStage) {
 
   // 没播放过:点站点自己的播放按钮,等它创建播放器
   onStage?.('试听中…');
-  item.control.click();
+  if (!(await ask('play', item.id))?.clicked) item.control.click(); // 正常由页面里的脚本代点;它没回应时才自己点
   let url = null;
   for (let i = 0; i < 50 && !url; i++) {
     await sleep(160);
@@ -48,9 +48,7 @@ SFX.start({
 .sfx-dl.sfx-top{position:absolute;right:100%;top:0;bottom:0;margin:auto 6px auto 0;max-width:150px}
 .sfx-dl.sfx-corner{float:right;margin:-3px 12px 0 0}
 /* 详情页:侧栏整行大按钮 */
-.sfx-dl.sfx-big{display:flex;width:100%;max-width:none;height:46px;margin:10px 0 0;border-radius:12px;font-size:15px;letter-spacing:.3px;box-shadow:0 4px 14px rgba(255,59,48,.3)}
-.sfx-dl.sfx-big[data-state=busy]::before{width:14px;height:14px;border-width:2px}
-.sfx-dl.sfx-big[data-state=busy],.sfx-dl.sfx-big[data-state=fail]{box-shadow:none}
+.sfx-dl.sfx-big{display:flex;width:100%;margin:10px 0 0}
 `,
   findItems,
   title({ el }) {
@@ -62,7 +60,7 @@ SFX.start({
     if (floatBtn) { btn.classList.add('sfx-top'); floatBtn.prepend(btn); return; }
     // 详情页:侧栏「下载音频文件」大按钮的正下方,做成同样整行宽
     const official = el.classList.contains('soundbox-full') && document.querySelector('a.btn[onclick*="downloadSound("]');
-    if (official) { btn.classList.add('sfx-big'); official.after(btn); return '直接下载试听'; }
+    if (official) { btn.classList.add('sfx-big', 'sfx-lg'); official.after(btn); return '直接下载试听'; }
     // 其他布局:右下角时长的左边,再不行就跟在播放按钮后面
     btn.classList.add('sfx-corner');
     const duration = el.querySelector('.box_right .duration');

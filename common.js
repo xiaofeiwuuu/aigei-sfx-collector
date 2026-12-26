@@ -62,7 +62,8 @@ globalThis.SFX = (() => {
   box-shadow:0 1px 2px rgba(255,59,48,.28);
   transition:background-color .25s ease,color .25s ease,box-shadow .25s ease,transform .25s ${EASE};
   animation:sfx-in .4s ${EASE} backwards}
-.sfx-dl .t{overflow:hidden;text-overflow:ellipsis}
+/* 文字颜色跟随按钮:有的站点给所有 span 定了颜色(如站长素材),不加 !important 会变成黑字 */
+.sfx-dl .t{overflow:hidden;text-overflow:ellipsis;color:inherit!important;font:inherit!important;background:none!important}
 .sfx-dl:hover{background:#FF453A;box-shadow:0 5px 14px rgba(255,59,48,.34);transform:translateY(-1px)}
 .sfx-dl:active{transform:scale(.96);box-shadow:0 1px 2px rgba(255,59,48,.2);transition-duration:.08s}
 .sfx-dl:focus-visible{box-shadow:0 0 0 3px rgba(255,59,48,.32)}
@@ -72,23 +73,30 @@ globalThis.SFX = (() => {
 .sfx-dl[data-state=ok]:hover{background:#30D158;box-shadow:0 5px 14px rgba(52,199,89,.34)}
 .sfx-dl[data-state=fail]{background:#FFE5E3;color:#D70015;box-shadow:none;animation:sfx-shake .4s ease}
 .sfx-dl[data-state=fail]:hover{background:#FFD6D3}
+/* 所有网站统一两种规格:默认的小按钮(26px,列表里用)和 .sfx-lg 大按钮(44px,详情页用)。各站只管位置,不改外形。 */
+.sfx-dl.sfx-lg{height:44px;max-width:none;padding:0 28px;font-size:15px;letter-spacing:.3px;box-shadow:0 4px 14px rgba(255,59,48,.3)}
+.sfx-dl.sfx-lg[data-state=busy]::before{width:14px;height:14px;border-width:2px}
+.sfx-dl.sfx-lg[data-state=busy],.sfx-dl.sfx-lg[data-state=fail]{box-shadow:none}
+.sfx-dl.sfx-lg[data-state=ok]{box-shadow:0 4px 14px rgba(52,199,89,.3)}
+/* 外形不让站点自己的 button 样式改掉(有的站把按钮压成方角、加边框或换字体) */
+.sfx-dl{border:0!important;border-radius:999px!important;font-family:${FONT}!important;font-weight:600!important;line-height:1!important;text-transform:none!important;text-shadow:none!important;text-decoration:none!important;background-image:none!important;min-width:0!important;min-height:0!important;outline:none!important}
 
 #sfx-bulk{position:fixed;right:20px;bottom:20px;z-index:99999;width:252px;box-sizing:border-box;padding:12px;border-radius:16px;
   background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border:.5px solid rgba(0,0,0,.08);box-shadow:0 10px 36px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.06);
   font:12px/1.45 ${FONT};color:#6E6E73;-webkit-font-smoothing:antialiased;animation:sfx-up .55s ${EASE} backwards}
-#sfx-bulk .row{display:flex;gap:8px}
-#sfx-bulk button{flex:1;height:32px;margin:0;padding:0 10px;border:0;border-radius:10px;background:#FF3B30;color:#fff;font:600 12px/1 ${FONT};white-space:nowrap;cursor:pointer;outline:none;
+#sfx-bulk .sfx-btns{display:flex;align-items:center;gap:8px;margin:0;padding:0}
+#sfx-bulk button{box-sizing:border-box;flex:1;height:32px;min-width:0;margin:0;vertical-align:top;text-transform:none;box-shadow:none;padding:0 10px;border:0;border-radius:10px;background:#FF3B30;color:#fff;font:600 12px/1 ${FONT};white-space:nowrap;cursor:pointer;outline:none;
   transition:background-color .25s ease,opacity .25s ease,transform .2s ${EASE}}
 #sfx-bulk button:hover{background:#FF453A}
 #sfx-bulk button:active{transform:scale(.97);transition-duration:.08s}
-#sfx-bulk button.stop{flex:0 0 58px;background:rgba(120,120,128,.14);color:#1D1D1F}
-#sfx-bulk button.stop:hover{background:rgba(120,120,128,.22)}
+#sfx-bulk button.sfx-stop{flex:0 0 58px;background:rgba(120,120,128,.14);color:#1D1D1F}
+#sfx-bulk button.sfx-stop:hover{background:rgba(120,120,128,.22)}
 #sfx-bulk button:disabled{opacity:.38;cursor:default;transform:none}
-#sfx-bulk .bar{height:3px;margin-top:0;border-radius:2px;background:rgba(120,120,128,.16);overflow:hidden;opacity:0;transition:opacity .3s ease,margin-top .3s ${EASE}}
-#sfx-bulk[data-running] .bar{opacity:1;margin-top:10px}
-#sfx-bulk .bar i{display:block;height:100%;width:0;border-radius:2px;background:#FF3B30;transition:width .45s ${EASE}}
-#sfx-bulk .msg{margin-top:8px;word-break:break-all}
+#sfx-bulk .sfx-bar{height:3px;margin-top:0;border-radius:2px;background:rgba(120,120,128,.16);overflow:hidden;opacity:0;transition:opacity .3s ease,margin-top .3s ${EASE}}
+#sfx-bulk[data-running] .sfx-bar{opacity:1;margin-top:10px}
+#sfx-bulk .sfx-bar i{display:block;height:100%;width:0;border-radius:2px;background:#FF3B30;transition:width .45s ${EASE}}
+#sfx-bulk .sfx-msg{margin-top:8px;word-break:break-all}
 @media (prefers-reduced-motion:reduce){.sfx-dl,#sfx-bulk,.sfx-dl::before{animation-duration:.01s!important;transition-duration:.01s!important}}
 `;
 
@@ -109,8 +117,11 @@ globalThis.SFX = (() => {
   //   gap           批量时两条之间的间隔 [固定毫秒, 随机毫秒],默认 [1200, 1000](可选)
   //   credentials   取音频时的 fetch credentials;跨域 CDN 不要设(可选)
   //   urlFallback   页面里读不到字节时,是否改让浏览器下载管理器按地址直接下(可选)
-  //   findItems()   → [{ id, el }],el 是这条音效的容器元素,同一条每次要返回同一个元素
-  //   title(item)   → 标题,用于文件名
+  //   noBulk        不显示「下载本页全部」浮窗,只做逐条下载(可选)
+  //   direct        不在页面里取字节,始终让浏览器下载管理器按地址直接下;用于不允许跨域读取、也不校验 Referer 的音频服务器(可选)
+  //   findItems()   → [{ id, el, extra? }],el 是这条音效的容器元素,同一条每次要返回同一个元素;
+  //                 extra: true 表示它是页面上另一条的重复入口(如详情弹窗),批量时跳过
+  //   title(item)   → 标题,文件名是 <id>_<标题>;返回空则文件名只用 id
   //   place(item, btn) 把按钮放进页面;返回 false 表示这条不放按钮,返回字符串则作为按钮初始文字
   //   capture(item, onStage) → 试听地址或 null;onStage('试听中…') 可更新按钮文字
   // }
@@ -124,10 +135,12 @@ globalThis.SFX = (() => {
       const url = await site.capture(item, onStage);
       if (!url) return { ok: false, why: '没取到试听地址' };
       onStage?.('下载中…');
-      const base = `${site.folder}/${item.id}_${safeName(site.title(item) || item.id)}`;
+      const title = site.title(item);
+      const base = `${site.folder}/${safeName(item.id)}${title ? '_' + safeName(title) : ''}`;
       try {
         let res;
-        try {
+        if (site.direct) res = await chrome.runtime.sendMessage({ type: 'saveUrl', url, filename: `${base}.${extOf(url)}` });
+        else try {
           const { b64, type } = await fetchAudio(url, site.credentials);
           res = await chrome.runtime.sendMessage({ type: 'save', b64, filename: `${base}.${extOf(url, type)}` });
         } catch (e) {
@@ -172,18 +185,19 @@ globalThis.SFX = (() => {
       }
     }
 
-    function injectBulkBar() {
+    // 浮窗里的类名都带 sfx- 前缀:.row 这类通用名会撞上站点自己的样式(如 Bootstrap 的 .row 负边距)
+  function injectBulkBar() {
       if (document.getElementById('sfx-bulk')) return;
       const bar = document.createElement('div');
       bar.id = 'sfx-bulk';
       if (site.bulkRight) bar.style.right = site.bulkRight;
-      bar.innerHTML = '<div class="row"><button class="all" type="button">下载本页全部试听</button><button class="stop" type="button" disabled>停止</button></div><div class="bar"><i></i></div><div class="msg">就绪</div>';
+      bar.innerHTML = '<div class="sfx-btns"><button class="sfx-all" type="button">下载本页全部试听</button><button class="sfx-stop" type="button" disabled>停止</button></div><div class="sfx-bar"><i></i></div><div class="sfx-msg">就绪</div>';
       document.body.appendChild(bar);
-      const all = bar.querySelector('.all'), stop = bar.querySelector('.stop'), msg = bar.querySelector('.msg'), prog = bar.querySelector('.bar i');
+      const all = bar.querySelector('.sfx-all'), stop = bar.querySelector('.sfx-stop'), msg = bar.querySelector('.sfx-msg'), prog = bar.querySelector('.sfx-bar i');
       stop.onclick = () => { stopFlag = true; msg.textContent = '正在停止…'; };
       all.onclick = async () => {
         if (busy) return;
-        const items = site.findItems().filter((it) => it.el.offsetParent !== null);
+        const items = site.findItems().filter((it) => !it.extra && it.el.offsetParent !== null);
         if (items.length > 30 && !confirm(`当前页有 ${items.length} 个音效,逐条下载约需 ${Math.ceil(items.length * 3 / 60)} 分钟。确认全部下载吗?`)) return;
         busy = true; stopFlag = false; all.disabled = true; stop.disabled = false; prog.style.width = '0'; bar.dataset.running = '1';
         let ok = 0, fail = 0, misses = 0;
@@ -213,7 +227,7 @@ globalThis.SFX = (() => {
         document.head.appendChild(style);
       }
       injectButtons(items);
-      injectBulkBar();
+      if (!site.noBulk) injectBulkBar();
     }
 
     init();

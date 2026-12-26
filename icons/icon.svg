@@ -1,17 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
+    <!-- 单个八分音符:符头 + 符干 + 符尾 -->
     <g id="note">
-      <ellipse cx="44" cy="92" rx="15" ry="11.5" transform="rotate(-20 44 92)"/>
-      <ellipse cx="88" cy="82" rx="15" ry="11.5" transform="rotate(-20 88 82)"/>
-      <rect x="51.5" y="42" width="7.5" height="50" rx="2"/>
-      <rect x="95.5" y="32" width="7.5" height="50" rx="2"/>
-      <polygon points="51.5,38 103,27.5 103,45 51.5,55.5" stroke-linejoin="round"/>
+      <ellipse cx="50" cy="93" rx="18" ry="13.5" transform="rotate(-20 50 93)"/>
+      <rect x="59" y="26" width="9" height="68" rx="2.5"/>
+      <path d="M63.5 31 C68 46 88 47 88 70" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
     </g>
   </defs>
   <rect width="128" height="128" rx="28" fill="#111217"/>
-  <g transform="translate(-2 -2)">
-    <use href="#note" fill="#2ee6e0" transform="translate(-4.5 -3.5)"/>
-    <use href="#note" fill="#ff3b5c" transform="translate(4.5 3.5)"/>
-    <use href="#note" fill="#fff"/>
+  <g transform="translate(2 0)">
+    <use href="#note" fill="#2ee6e0" color="#2ee6e0" transform="translate(-4.5 -3.5)"/>
+    <use href="#note" fill="#ff3b5c" color="#ff3b5c" transform="translate(4.5 3.5)"/>
+    <use href="#note" fill="#fff" color="#fff"/>
   </g>
 </svg>

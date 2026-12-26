@@ -1,0 +1,46 @@
+/* Pixabay:下载后弹出的「好一个!」窗口(感谢作者 / 捐赠 / 关注 / Canva 推广)连同它的模糊遮罩,整层不显示。
+   - 第一条规则靠内容识别(带许可政策链接的模态窗),窗口出现的第一帧就生效,不会闪;
+     登录、筛选等其他弹窗没有这个链接,不受影响。类名是站点构建时生成的(overlay--xxxx),只匹配前缀。
+   - 第二条规则靠 pixabay.js 打的标记。站点关闭弹窗时会先拿掉里面的窗口、再给遮罩做淡出,
+     那时第一条规则已经认不出它了,没有这个标记遮罩就会重新露出来。
+   - 用 visibility 而不是 display:none:元素仍在渲染,站点的淡出过渡能正常跑完并把它移除;
+     用 display:none 的话过渡结束事件不会触发,遮罩会一直留在页面上。 */
+div[class^="overlay--"]:has([role="dialog"] a[href*="/service/license-summary"]),
+[data-sfx-px-hidden],
+/* 点了下载、还在等的这段时间:站点有时一点击就先把弹窗层(连同整页的模糊遮罩)放出来,里面的内容要等验证完才填上,
+   那时还认不出它是感谢窗。所以等待期间,页面顶层新出现的弹窗层一律先不显示;
+   带输入框的(登录、注册之类需要你操作的)除外。等待结束后这条规则就失效。 */
+html[data-sfx-px-wait] body > div:not(#app) > div[class^="overlay--"]:not(:has(input, textarea, select)) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 点下载后的等待提示条 */
+@keyframes sfx-px-in { from { opacity: 0; transform: translate(-50%, -16px) scale(.97); } }
+@keyframes sfx-px-spin { to { transform: rotate(360deg); } }
+@keyframes sfx-px-nudge { 25% { transform: translate(-50%, 0) scale(1.04); } 60% { transform: translate(-50%, 0) scale(.99); } }
+#sfx-px-toast {
+  /* 页面顶部居中,紧贴在站点固定的顶栏下面 */
+  position: fixed; left: 50%; top: calc(var(--site-header-height, 64px) + 14px); z-index: 2147483000; transform: translate(-50%, 0);
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; max-width: min(92vw, 480px); padding: 13px 14px 13px 16px; border-radius: 16px;
+  background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border: .5px solid rgba(0, 0, 0, .08); box-shadow: 0 12px 40px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .08);
+  color: #1D1D1F; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased;
+  transition: opacity .3s ease, transform .35s cubic-bezier(.2, .8, .2, 1);
+  animation: sfx-px-in .45s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+#sfx-px-toast[data-hide] { opacity: 0; transform: translate(-50%, -12px); pointer-events: none; }
+#sfx-px-toast[data-nudge] { animation: sfx-px-nudge .35s ease; }
+#sfx-px-toast .sfx-px-icon { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(60, 60, 67, .18); border-top-color: #FF3B30; animation: sfx-px-spin .8s linear infinite; }
+#sfx-px-toast[data-state="done"] .sfx-px-icon, #sfx-px-toast[data-state="timeout"] .sfx-px-icon { border: 0; animation: none; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; }
+#sfx-px-toast[data-state="done"] .sfx-px-icon { background: #34C759; }
+#sfx-px-toast[data-state="done"] .sfx-px-icon::before { content: "✓"; }
+#sfx-px-toast[data-state="timeout"] .sfx-px-icon { background: #FF9500; }
+#sfx-px-toast[data-state="timeout"] .sfx-px-icon::before { content: "!"; }
+#sfx-px-toast .sfx-px-text { min-width: 0; }
+#sfx-px-toast .sfx-px-title { font-weight: 600; }
+#sfx-px-toast .sfx-px-sub { margin-top: 1px; font-size: 12px; color: #6E6E73; }
+#sfx-px-toast .sfx-px-cancel { flex: none; margin: 0; padding: 6px 10px; border: 0; border-radius: 9px; background: rgba(120, 120, 128, .14); color: #1D1D1F; font: inherit; font-size: 12px; cursor: pointer; transition: background-color .2s ease; }
+#sfx-px-toast .sfx-px-cancel:hover { background: rgba(120, 120, 128, .24); }
+#sfx-px-toast:not([data-state="wait"]) .sfx-px-cancel { display: none; }
+@media (prefers-reduced-motion: reduce) { #sfx-px-toast { animation: none; transition: none; } }

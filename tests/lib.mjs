@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 
 export const HERE = path.dirname(new URL(import.meta.url).pathname);
-export const EXT = path.dirname(HERE);
+export const EXT = process.env.SFX_EXT ? path.resolve(process.env.SFX_EXT) : path.dirname(HERE); // SFX_EXT=dist/sfx-collector 可以拿打包后的版本来测
 export const FIX = path.join(HERE, 'fixtures');
 export const SHOTS = path.join(HERE, 'shots'); // 截图输出,已被 .gitignore 忽略
 export const TONE = fs.readFileSync(path.join(FIX, 'tone.mp3'));
@@ -55,4 +55,21 @@ export function checker(suite) {
   const check = (name, ok, detail = '') => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== '' ? '  — ' + detail : ''}`); };
   const done = () => process.exit(failed ? 1 : 0);
   return { check, done };
+}
+
+// 站点的静态资源(JS、CSS、图片、字体)从真实站点取一次并缓存;返回 true 表示已处理该请求
+const staticCache = new Map();
+export async function proxyStatic(origin, pathAndQuery, res) {
+  const pathname = pathAndQuery.split('?')[0];
+  if (!/\.(css|js|png|jpe?g|gif|svg|woff2?|ttf|eot|ico)$/i.test(pathname)) return false;
+  const key = origin + pathname;
+  try {
+    if (!staticCache.has(key)) {
+      const r = await fetch(origin + pathAndQuery, { headers: { 'user-agent': 'Mozilla/5.0 Chrome/131.0 Safari/537.36' } });
+      staticCache.set(key, { status: r.status, type: r.headers.get('content-type') || 'application/octet-stream', body: Buffer.from(await r.arrayBuffer()) });
+    }
+    const c = staticCache.get(key);
+    res.writeHead(c.status, { 'content-type': c.type }).end(c.body);
+  } catch (e) { res.writeHead(502).end(String(e)); }
+  return true;
 }

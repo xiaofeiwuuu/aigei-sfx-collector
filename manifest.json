@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Aigei SFX Collector",
-  "version": "0.3.0",
-  "description": "在爱给网、耳聆网的音效页面注入「直接下载」按钮,支持单条与本页批量下载试听音频。",
+  "name": "TinyWuYou Music",
+  "version": "0.12.0",
+  "description": "在爱给网、耳聆网、淘声网、小森平音效站的音效页面注入「直接下载」按钮,支持单条与本页批量下载;并自动关闭 Pixabay 下载后的弹窗。",
   "permissions": [
     "downloads"
   ],
@@ -11,7 +11,7 @@
     "https://*.ear0.com/*"
   ],
   "action": {
-    "default_title": "SFX Collector:查看支持的网站",
+    "default_title": "TinyWuYou Music:查看支持的网站",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -63,6 +63,83 @@
         "sites/ear0.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.tosound.com/*"
+      ],
+      "js": [
+        "common.js",
+        "sites/tosound.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://taira-komori.net/*",
+        "https://www.taira-komori.net/*"
+      ],
+      "js": [
+        "common.js",
+        "sites/taira.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://pixabay.com/*"
+      ],
+      "css": [
+        "sites/pixabay.css"
+      ],
+      "js": [
+        "sites/pixabay.js",
+        "common.js",
+        "sites/pixabay-quick.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://sc.chinaz.com/*"
+      ],
+      "css": [
+        "sites/chinaz.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://sc.chinaz.com/yinxiao/*",
+        "https://sc.chinaz.com/tag_yinxiao/*"
+      ],
+      "js": [
+        "common.js",
+        "sites/chinaz.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://100audio.com/*",
+        "https://www.100audio.com/*"
+      ],
+      "js": [
+        "common.js",
+        "sites/100audio.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.zapsplat.com/*",
+        "https://zapsplat.com/*"
+      ],
+      "js": [
+        "common.js",
+        "sites/zapsplat.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "minimum_chrome_version": "111",
@@ -71,5 +148,8 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
   }
 }

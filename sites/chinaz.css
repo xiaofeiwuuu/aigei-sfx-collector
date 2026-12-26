@@ -1,0 +1,26 @@
+/* 站长素材·音效(sc.chinaz.com):去广告。在页面开始加载时就生效,广告位不会先闪出来。
+   只藏广告和推广,右侧的「音效打包 / 音频定制 / 客服 / 返回顶部」是站点功能,保留。 */
+
+/* 1. 广告位:站点统一用 id="AD…" class="CLASS…" 的容器装广告(顶部通栏、详情页各处、左下角浮窗) */
+[id^="AD"][class^="CLASS"],
+.com-ggg-img-box,
+#leftFloatAd,
+.dl-left-gg,
+.other-ad,
+iframe[src*="pos.baidu.com"],
+iframe[src*="cpro.baidu"],
+/* 2. 只装着广告位的外层盒子(留着会剩一条空白) */
+div:has(> [id^="AD"][class^="CLASS"]):not(:has(> :not([id^="AD"]):not(script):not(style))),
+/* 3. 顶栏下面的「AI 配音」推广条和它的底色条 */
+[data-ai-square-inflow],
+/* 4. 详情页「下载地址」标题旁的推广动图 */
+.down-box-head a:has(img[src*="img_AD"]),
+/* 5. 详情页侧栏「热门合集」里指向站外的图片广告;整块都是广告时连标题一起收起 */
+.hot-colle .item:has(a[href^="http"]:not([href*="//sc.chinaz.com/"])),
+.hot-colle:not(:has(.item a[href*="//sc.chinaz.com/"], .item a[href^="/"]:not([href^="//"]))) {
+  display: none !important;
+}
+
+/* 「AI 配音」推广条会把导航和正文往下挤 33px,藏掉后恢复站点原本的位置 */
+body:has(#Head[data-ai-square-inflow-reserved]) #Nav { top: 80px !important; }
+body:has(#Head[data-ai-square-inflow-reserved]) .cushion { height: 120px !important; }

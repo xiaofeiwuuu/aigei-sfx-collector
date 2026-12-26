@@ -29,6 +29,11 @@
     const sound = getSound(d.id);
     const reply = { source: RES, reqId: d.reqId, exists: !!sound, url: null, playing: false };
     try {
+      // 代点播放按钮:按钮的 href 是 javascript:void(0),从扩展这边点会被浏览器拦下并记一条错误(不影响功能),所以改在页面里点
+      if (d.type === 'play') {
+        const control = [...document.querySelectorAll('[onclick*="playSound("]')].find((c) => new RegExp(`playSound\\(\\s*['"]?${d.id}\\b`).test(c.getAttribute('onclick')));
+        if (control) { control.click(); reply.clicked = true; }
+      }
       if (sound) {
         if (d.type === 'pause') sound.pause(); // 还在加载时 Howler 会把暂停排进队列,加载完再执行
         reply.url = srcOf(sound);

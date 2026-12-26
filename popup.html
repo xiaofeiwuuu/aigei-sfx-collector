@@ -4,72 +4,102 @@
 <meta charset="utf-8">
 <title>支持的网站</title>
 <style>
+  /* 和「音频转换」页面同一套:奶油色的底 + 杏、桃色的光 */
   :root {
-    color-scheme: light dark;
-    --bg: #F5F5F7; --card: #fff; --text: #1D1D1F; --sub: #86868B; --line: rgba(60, 60, 67, .12);
-    --hover: rgba(0, 0, 0, .04); --press: rgba(0, 0, 0, .08); --chev: #C7C7CC;
-    --ease: cubic-bezier(.2, .8, .2, 1);
+    color-scheme: light;
+    --bg: #FBF6F0; --text: #2A1F1A; --sub: #6E5F56; --tile: #fff; --hover: rgba(255, 255, 255, .7); --press: rgba(80, 45, 20, .08); --cyan: #F0761F; --pink: #FFC2CF; --blue: #FFD9A0;
+    --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #1C1C1E; --card: #2C2C2E; --text: #F5F5F7; --sub: #98989D; --line: rgba(84, 84, 88, .6); --hover: rgba(255, 255, 255, .06); --press: rgba(255, 255, 255, .1); --chev: #5A5A5E; }
-  }
+  html { background: var(--bg); }
+  @keyframes drift { 50% { transform: translate(30px, 20px) scale(1.2); } }
+  body::before, body::after { content: ""; position: fixed; z-index: -1; width: 220px; height: 220px; border-radius: 50%; filter: blur(55px); opacity: .85; pointer-events: none; animation: drift 12s ease-in-out infinite; }
+  body::before { left: -90px; top: -120px; background: var(--blue); }
+  body::after { right: -100px; bottom: -130px; background: var(--pink); animation-direction: reverse; }
   * { box-sizing: border-box; }
-  body { margin: 0; width: 300px; padding: 18px 14px 14px; background: var(--bg); color: var(--text);
+  body { margin: 0; width: 320px; padding: 12px 10px 10px; position: relative; overflow: hidden; background: transparent; color: var(--text);
     font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-  header, .label, .list, footer { animation: rise .5s var(--ease) backwards; }
-  .label { animation-delay: .05s; } .list { animation-delay: .1s; } footer { animation-delay: .16s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(.96); } }
 
-  header { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
-  header img { display: block; border-radius: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .16); }
-  h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.1px; }
-  header p { margin: 1px 0 0; font-size: 12px; color: var(--sub); }
+  header { display: flex; align-items: center; gap: 10px; padding: 0 8px 8px; animation: rise .5s var(--ease) backwards; }
+  header img { display: block; border-radius: 7px; box-shadow: 0 3px 10px rgba(80, 45, 20, .22); }
+  h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .1px; background: linear-gradient(100deg, var(--text) 30%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-  .label { margin: 18px 4px 6px; font-size: 12px; color: var(--sub); }
-  .list { margin: 0; padding: 0; list-style: none; background: var(--card); border-radius: 12px; overflow: hidden; }
-  .site { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: inherit; text-decoration: none; outline: none;
-    transition: background-color .2s ease; }
+  /* 像手机桌面那样:上面图标,下面名字,一行四个 */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px 0; }
+  .site { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 2px 6px; border-radius: 14px; color: inherit; text-decoration: none; outline: none;
+    transition: background-color .2s ease; animation: rise .5s var(--ease) backwards; }
+  .site:nth-child(1) { animation-delay: .04s; } .site:nth-child(2) { animation-delay: .07s; } .site:nth-child(3) { animation-delay: .1s; } .site:nth-child(4) { animation-delay: .13s; }
+  .site:nth-child(5) { animation-delay: .16s; } .site:nth-child(6) { animation-delay: .19s; } .site:nth-child(7) { animation-delay: .22s; } .site:nth-child(n+8) { animation-delay: .25s; }
   .site:hover, .site:focus-visible { background: var(--hover); }
   .site:active { background: var(--press); transition-duration: .05s; }
-  li + li .site::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; height: 1px; background: var(--line); transform: scaleY(.5); transform-origin: top; }
-  .logo { flex: none; width: 32px; height: 32px; border-radius: 8px; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center;
-    transition: transform .3s var(--ease); }
-  .site:hover .logo { transform: scale(1.06); }
-  .info { flex: 1; min-width: 0; }
-  .name { display: block; font-size: 14px; font-weight: 500; }
-  .desc { display: block; margin-top: 1px; font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chev { flex: none; width: 7px; height: 12px; color: var(--chev); transition: transform .3s var(--ease), color .2s ease; }
-  .site:hover .chev { transform: translateX(3px); color: #FF3B30; }
+  .logo { width: 42px; height: 42px; border-radius: 11px; background: var(--tile); overflow: hidden; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(150, 90, 50, .16); transition: transform .4s var(--spring), box-shadow .3s ease; }
+  .logo img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+  .site:hover .logo { transform: translateY(-3px) scale(1.1); box-shadow: 0 8px 20px rgba(240, 118, 31, .28); }
+  .site:active .logo { transform: scale(.94); transition-duration: .08s; }
+  .name { max-width: 100%; font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  footer { margin: 10px 4px 0; font-size: 11px; line-height: 1.5; color: var(--sub); }
+  /* 自带的工具:网格下面单独一行 */
+  .tool { display: flex; align-items: center; gap: 10px; margin: 6px 6px 0; padding: 8px 12px 8px 8px; border-radius: 14px; background: rgba(255, 255, 255, .7); color: inherit; text-decoration: none; outline: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .9) inset, 0 3px 12px rgba(150, 90, 50, .12); transition: transform .4s var(--spring), box-shadow .3s ease, background-color .2s ease; animation: rise .5s var(--ease) .28s backwards; }
+  .tool:hover, .tool:focus-visible { transform: translateY(-2px); background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .9) inset, 0 8px 20px rgba(240, 118, 31, .22); }
+  .tool:active { transform: scale(.98); transition-duration: .08s; }
+  .tool .glyph { flex: none; width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #FF7A3D, #FF3B30 55%, #FE2C55); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(255, 59, 48, .32); }
+  .tool .glyph svg { width: 18px; height: 18px; }
+  .tool .t { font-size: 13.5px; font-weight: 600; }
+  .tool .d { flex: 1; min-width: 0; font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tool .chev { flex: none; width: 6px; height: 11px; color: var(--sub); transition: transform .3s var(--ease), color .2s ease; }
+  .tool:hover .chev { transform: translateX(3px); color: var(--cyan); }
+
+  footer { margin: 6px 8px 0; padding-top: 8px; border-top: 1px solid rgba(80, 45, 20, .09); font-size: 11px; line-height: 1.5; font-weight: 500; color: #E5352B; text-align: center; animation: rise .5s var(--ease) .28s backwards; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
   <header>
-    <img src="icons/icon128.png" width="40" height="40" alt="">
-    <div>
-      <h1>SFX Collector</h1>
-      <p>在音效页面添加「直接下载」按钮</p>
-    </div>
+    <img src="icons/icon128.png" width="24" height="24" alt="">
+    <h1>TinyWuYou Music</h1>
   </header>
-  <div class="label">支持的网站</div>
-  <ul class="list">
-    <li>
-      <a class="site" href="https://www.aigei.com/sound/" target="_blank" rel="noopener">
-        <span class="logo" style="background:#FF9500">爱</span>
-        <span class="info"><span class="name">爱给网</span><span class="desc">aigei.com · 音效库</span></span>
-        <svg class="chev" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"/></svg>
-      </a>
-    </li>
-    <li>
-      <a class="site" href="https://www.ear0.com/sound" target="_blank" rel="noopener">
-        <span class="logo" style="background:#0A84FF">聆</span>
-        <span class="info"><span class="name">耳聆网</span><span class="desc">ear0.com · 声音列表</span></span>
-        <svg class="chev" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"/></svg>
-      </a>
-    </li>
-  </ul>
-  <footer>点击网站即可前往。下载的是试听版音频,保存在「下载」目录的 aigei/、ear0/ 文件夹。</footer>
+  <nav class="grid">
+    <a class="site" href="https://www.aigei.com/sound/" target="_blank" rel="noopener" title="爱给网">
+      <span class="logo"><img src="icons/sites/aigei.png" alt=""></span>
+      <span class="name">爱给网</span>
+    </a>
+    <a class="site" href="https://www.ear0.com/sound" target="_blank" rel="noopener" title="耳聆网">
+      <span class="logo"><img src="icons/sites/ear0.png" alt=""></span>
+      <span class="name">耳聆网</span>
+    </a>
+    <a class="site" href="https://www.tosound.com/" target="_blank" rel="noopener" title="淘声网">
+      <span class="logo"><img src="icons/sites/tosound.png" alt=""></span>
+      <span class="name">淘声网</span>
+    </a>
+    <a class="site" href="https://taira-komori.net/freesoundcn.html" target="_blank" rel="noopener" title="小森平">
+      <span class="logo"><img src="icons/sites/taira.png" alt=""></span>
+      <span class="name">小森平</span>
+    </a>
+    <a class="site" href="https://sc.chinaz.com/yinxiao/" target="_blank" rel="noopener" title="站长素材">
+      <span class="logo"><img src="icons/sites/chinaz.png" alt=""></span>
+      <span class="name">站长素材</span>
+    </a>
+    <a class="site" href="https://100audio.com/" target="_blank" rel="noopener" title="100Audio">
+      <span class="logo"><img src="icons/sites/100audio.png" alt=""></span>
+      <span class="name">100Audio</span>
+    </a>
+    <a class="site" href="https://pixabay.com/zh/sound-effects/" target="_blank" rel="noopener" title="Pixabay">
+      <span class="logo"><img src="icons/sites/pixabay.png" alt=""></span>
+      <span class="name">Pixabay</span>
+    </a>
+    <a class="site" href="https://www.zapsplat.com/" target="_blank" rel="noopener" title="Zapsplat">
+      <span class="logo"><img src="icons/sites/zapsplat.png" alt=""></span>
+      <span class="name">Zapsplat</span>
+    </a>
+  </nav>
+  <a class="tool" href="tools/converter.html" target="_blank" rel="noopener" title="视频转音频、转格式、压缩">
+    <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></span>
+    <span class="t">音频转换</span>
+    <span class="d">视频转音频 · 转格式 · 压缩</span>
+    <svg class="chev" viewBox="0 0 7 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"/></svg>
+  </a>
+  <footer>禁止以任何形式转载、分享、售卖本插件</footer>
 </body>
 </html>

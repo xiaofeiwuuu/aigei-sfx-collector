@@ -40,10 +40,9 @@ async function capture({ id, el: li }) {
 SFX.start({
   folder: 'aigei',
   css: `
-.sfx-dl.sfx-row{height:30px;max-width:200px;padding:0 14px;margin-left:8px;border-radius:15px;font-size:13px}
+.sfx-dl.sfx-row{max-width:200px;margin-left:8px}
 /* 热门卡片很窄:缩小并靠右 */
-.sfx-dl.sfx-mini{float:right;height:22px;max-width:120px;padding:0 9px;margin-left:6px;border-radius:11px}
-.sfx-dl.sfx-mini[data-state=busy]::before{width:8px;height:8px}
+.sfx-dl.sfx-mini{float:right;max-width:120px;margin-left:6px}
 `,
   findItems: () => [...document.querySelectorAll('li.audio-item-box')].map((li) => ({ id: li.getAttribute('itemid'), el: li })),
   // 详情页的主音效没有 .title-name,退回用页面标题(去掉站点后缀)
